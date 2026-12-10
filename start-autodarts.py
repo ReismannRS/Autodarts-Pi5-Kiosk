@@ -62,11 +62,11 @@ def main():
                     subprocess.run(["labwc", "--reconfigure"], check=True, timeout=5)
         except (OSError, ET.ParseError, subprocess.SubprocessError) as error:
             print(f"Touch-Zuordnung: {error}", file=sys.stderr, flush=True)
-    args = ["/usr/bin/chromium", "--start-fullscreen", "--no-first-run",
+    args = ["/usr/bin/chromium", "--start-fullscreen", "--no-first-run", "--password-store=basic",
             f"--user-data-dir={config_dir / 'autodarts-kiosk'}"]
     if wayland:
         args.append("--ozone-platform=wayland")
-    os.execv(args[0], args + ["https://play.autodarts.io/"])
+    os.execv(args[0], args + ["https://play.autodarts.com/login?redirect=%2F"])
 
 
 if __name__ == "__main__":
