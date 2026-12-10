@@ -66,7 +66,7 @@ def main():
             f"--user-data-dir={config_dir / 'autodarts-kiosk'}"]
     if wayland:
         args.append("--ozone-platform=wayland")
-    os.execv(args[0], args + ["https://play.autodarts.io/"])
+    os.execv(args[0], args + ["https://play.autodarts.com/login?redirect=%2F"])
 
 
 if __name__ == "__main__":
