@@ -1,6 +1,6 @@
 # Autodarts Pi5 Kiosk
 
-Autodarts läuft auf dem Raspberry Pi 5 als Headless-Boardsoftware. Beim Desktop-Login öffnet Chromium die Spielseite im normalen Vollbild. Mit **F11** kannst du jederzeit zwischen Fenster und Vollbild wechseln.
+Autodarts läuft auf dem Raspberry Pi 5 als Headless-Boardsoftware. Beim Desktop-Login öffnet Chromium die Loginseite von Autodarts Play im normalen Vollbild. Mit **F11** kannst du jederzeit zwischen Fenster und Vollbild wechseln.
 
 ## Neuinstallation
 
@@ -18,8 +18,8 @@ Der Installer installiert Chromium und ruft den [offiziellen Autodarts-Installer
 
 1. Starte die Board-Einrichtung mit `~/.local/bin/autodarts`. Melde dich an, ordne dein Board zu und richte die Kameras ein.
 2. Aktiviere im Abschnitt **Service** die Option **Run as a service**. Falls Autodarts einen zusätzlichen Befehl für den Systemstart anzeigt, führe ihn aus. [Headless-Anleitung](https://docs.autodarts.com/getting-started/detection/headless-installation/)
-3. Starte den Pi mit `sudo reboot` neu. Melde dich im Chromium-Fenster bei Autodarts Play an. Der Browser speichert die Anmeldung im eigenen Profil `~/.config/autodarts-kiosk`.
-4. Prüfe das Board, die Anzeige und die Touch-Ecken, bevor du den Nur-Lesen-Modus aktivierst.
+3. Starte den Pi mit `sudo reboot` neu. Melde dich im Chromium-Fenster bei Autodarts Play an. Wenn du die Zugangsdaten per Touch ausfüllen möchtest, bestätige **Passwort speichern** im Schreibmodus. Chromium verwendet für das Profil `~/.config/autodarts-kiosk` die Option `--password-store=basic`. Damit entfällt die Schlüsselbund-Abfrage beim Browserstart. Wer das Profil lesen kann, kann gespeicherte Passwörter auslesen.
+4. Starte im Schreibmodus erneut und prüfe die Anmeldung per Touch. Prüfe das Board, die Anzeige und die Touch-Ecken, bevor du den Nur-Lesen-Modus aktivierst.
 
 Bei einem bestehenden System mit Autodarts 0.x zuerst die Migration in der Headless-Anleitung beachten. Zwei gleichzeitig laufende Board-Dienste können dieselben Kameras beanspruchen.
 
