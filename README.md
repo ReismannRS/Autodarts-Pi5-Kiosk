@@ -1,70 +1,42 @@
 # Autodarts Pi5 Kiosk
 
-Dieses Projekt richtet sich an alle, die einen **Raspberry Pi 5** als abgesichertes **Kiosk-System** für Autodarts verwenden möchten.
+Autodarts läuft auf dem Raspberry Pi 5 als Headless-Boardsoftware. Beim Desktop-Login öffnet Chromium die Spielseite im normalen Vollbild. Mit **F11** kannst du jederzeit zwischen Fenster und Vollbild wechseln.
 
-Es konfiguriert ein vollautomatisches Setup mit:
+## Neuinstallation
 
-- ✅ Chromium im Vollbild-Modus
-- ✅ Automatischem Webseitenaufruf (`https://play.autodarts.io`)
-- ✅ Read-Only-Dateisystem (`overlayroot`)
-- ✅ Zwei Desktop-Buttons zum Umschalten zwischen Read-Only (🔒) und Schreibmodus (📝)
+Voraussetzungen sind Raspberry Pi OS 64 Bit mit Desktop (Bookworm mit Wayland/labwc), eine Internetverbindung und ein Benutzer mit sudo-Rechten. Der Desktop muss für einen automatischen Start nach dem Einschalten auf **Desktop-Autologin** eingestellt sein. Die Installation und die erste Einrichtung erfolgen im Schreibmodus.
 
----
+Als **Desktop-Benutzer** lokal oder per SSH:
 
-## ⚙️ Voraussetzungen
+```bash
+git clone https://github.com/ReismannRS/Autodarts-Pi5-Kiosk.git
+cd Autodarts-Pi5-Kiosk
+bash kiosk-setup.sh
+```
 
-- Raspberry Pi OS 64bit (mit Desktop, z. B. Bookworm)
-- Raspberry Pi 5 8GB
-- Internetverbindung
-- Maus, Tastatur oder SSH-Zugriff zur Einrichtung
+Der Installer installiert Chromium und ruft den [offiziellen Autodarts-Installer](https://autodarts.com/downloads) mit `--headless` für den angemeldeten Benutzer auf. Damit wird bei jeder Neuinstallation die aktuell angebotene stabile Version bezogen.
 
----
+1. Starte die Board-Einrichtung mit `~/.local/bin/autodarts`. Melde dich an, ordne dein Board zu und richte die Kameras ein.
+2. Aktiviere im Abschnitt **Service** die Option **Run as a service**. Falls Autodarts einen zusätzlichen Befehl für den Systemstart anzeigt, führe ihn aus. [Headless-Anleitung](https://docs.autodarts.com/getting-started/detection/headless-installation/)
+3. Starte den Pi mit `sudo reboot` neu. Melde dich im Chromium-Fenster bei Autodarts Play an. Der Browser speichert die Anmeldung im eigenen Profil `~/.config/autodarts-kiosk`.
+4. Prüfe das Board, die Anzeige und die Touch-Ecken, bevor du den Nur-Lesen-Modus aktivierst.
 
-## 🚀 Installation
+Bei einem bestehenden System mit Autodarts 0.x zuerst die Migration in der Headless-Anleitung beachten. Zwei gleichzeitig laufende Board-Dienste können dieselben Kameras beanspruchen.
 
-1. Repository klonen:
-   ```bash
-   git clone https://github.com/ReismannRS/Autodarts-Pi5-Kiosk.git
-   cd Autodarts-Pi5-Kiosk
+## Bildschirm, Touch und Ton
 
-2. Installationsskript ausführen:
-   ```bash
-   chmod +x kiosk-setup.sh
-   ./kiosk-setup.sh
-   ```
+Schließe Monitor und USB-Touch vor der Desktop-Anmeldung an. Unter labwc ordnet der Starter einen **ELAN Touchscreen** dem einzigen verbundenen HDMI-Ausgang zu, auch am zweiten Micro-HDMI-Port. Bei mehreren HDMI-Monitoren bleibt die manuelle Zuordnung erhalten. Die erste Änderung einer vorhandenen Benutzerkonfiguration erzeugt daneben die Sicherung `rc.xml.before-autodarts`. Nach einem Portwechsel erneut am Desktop anmelden.
 
-3. Raspberry Pi neu starten:
-   ```bash
-   sudo reboot
-   ```
-4. Autodarts auf dem Raspberry Pi Installieren:
+Die native Auflösung kommt vom Monitor. Beim getesteten 16-Zoll-Monitor sind das **1920 × 1200 bei 60 Hz**. Für Hochformat in den Desktop-Bildschirmeinstellungen **90°** wählen. Bei 1024 × 768 und „Schein-Ausgabe“ den eingeschalteten Monitor, das HDMI-Kabel und den zweiten HDMI-Port prüfen. Über SSH zeigt dieser Befehl im beschriebenen Setup Auflösung und Drehung:
 
-   HowTo ist hier zu finden:
-   ```bash
-   https://autodarts.diy/getting-started/installation/
-   ```
+```bash
+XDG_RUNTIME_DIR="/run/user/$(id -u)" WAYLAND_DISPLAY=wayland-0 wlr-randr
+```
 
-## 🔁 Umschalten zwischen RO ↔ RW
+## Schreibschutz und Updates
 
-Auf dem Desktop erscheinen zwei Buttons:
+Die Desktop-Schalter **In Schreibmodus wechseln** und **In Nur-Lesen-Modus wechseln** starten den Pi jeweils neu. Im Nur-Lesen-Modus gehen Änderungen beim Neustart verloren. Für Kalibrierung, Anmeldungen und dauerhafte Updates zuerst in den Schreibmodus wechseln. Die Boardsoftware lässt sich dort mit `~/.local/bin/autodarts update` aktualisieren.
 
-- 📝 **In Schreibmodus wechseln**
-- 🔒 **In Nur-Lesen-Modus wechseln**
-
-Das System wird jeweils automatisch neu gestartet.
-
-## ⚠️ Hinweis
-
-- Funktioniert nur mit Raspberry Pi OS Desktop (empfohlen: Bookworm)
-- Chromium muss installiert sein
-- Änderungen im RO-Modus sind nicht dauerhaft
-
-## 🧑‍💻 Struktur
-
-- `kiosk-setup.sh`: Installationsskript
-- `kiosk-tools/`: Umschalt-Skripte
-- `Desktop/`: Desktop-Buttons
-
-## 📜 Lizenz
+## Lizenz
 
 MIT License
