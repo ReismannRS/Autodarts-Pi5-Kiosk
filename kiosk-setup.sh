@@ -1,9 +1,25 @@
 #!/bin/bash
-set -e
+set -euo pipefail
+
+if (( EUID == 0 )); then
+    echo 'Bitte als Desktop-Benutzer ohne sudo starten.' >&2
+    exit 1
+fi
+if [[ $(findmnt -n -o FSTYPE /) == overlay ]]; then
+    echo 'Zuerst in den Schreibmodus wechseln und neu starten.' >&2
+    exit 1
+fi
+script_dir=$(cd -- "$(dirname -- "$0")" && pwd)
 
 echo "🔧 Installing required packages..."
 sudo apt update
-sudo apt install -y chromium-browser overlayroot policykit-1
+sudo apt install -y chromium overlayroot curl python3 wlr-randr
+
+echo "Installing stable Autodarts headless..."
+installer=$(mktemp)
+trap 'rm -f -- "$installer"' EXIT
+curl -fsSL https://autodarts.sh -o "$installer"
+bash "$installer" --headless
 
 echo "📁 Creating directories..."
 mkdir -p ~/kiosk-tools
@@ -33,42 +49,36 @@ EOF
 chmod +x ~/kiosk-tools/set-*.sh
 
 echo "🖥️ Writing desktop shortcuts..."
-cat > ~/Desktop/Wechsle-in-Schreibmodus.desktop << 'EOF'
+cat > ~/Desktop/Wechsle-in-Schreibmodus.desktop <<EOF
 [Desktop Entry]
 Type=Application
 Name=📝 In Schreibmodus wechseln
-Exec=pkexec /home/pi/kiosk-tools/set-rw.sh
+Exec="$HOME/kiosk-tools/set-rw.sh"
 Icon=system-run
 Terminal=true
 EOF
 
-cat > ~/Desktop/Wechsle-in-ReadOnly.desktop << 'EOF'
+cat > ~/Desktop/Wechsle-in-ReadOnly.desktop <<EOF
 [Desktop Entry]
 Type=Application
 Name=🔒 In Nur-Lesen-Modus wechseln
-Exec=pkexec /home/pi/kiosk-tools/set-ro.sh
+Exec="$HOME/kiosk-tools/set-ro.sh"
 Icon=system-lock-screen
 Terminal=true
 EOF
 
 chmod +x ~/Desktop/Wechsle-in-*.desktop
 
-echo "🔐 Adding polkit rule..."
-sudo tee /etc/polkit-1/localauthority/50-local.d/99-allow-kiosk-cmdline.pkla > /dev/null <<EOF
-[Allow user to run overlayroot scripts]
-Identity=unix-user:pi
-Action=org.freedesktop.policykit.exec
-ResultActive=yes
-EOF
-
-echo "⚙️ Configuring Chromium autostart..."
-mkdir -p ~/.config/autostart
-cat > ~/.config/autostart/autodarts.desktop <<EOF
+echo "Configuring Chromium autostart..."
+install -m 755 "$script_dir/start-autodarts.py" "$HOME/kiosk-tools/start-autodarts.py"
+mkdir -p "$HOME/.config/autostart"
+cat > "$HOME/.config/autostart/autodarts.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Name=Autodarts
-Exec=chromium-browser --start-fullscreen --no-first-run --disable-session-crashed-bubble https://play.autodarts.io/
+Exec="$HOME/kiosk-tools/start-autodarts.py"
 X-GNOME-Autostart-enabled=true
 EOF
 
-echo "✅ Installation complete. Please reboot your system."
+echo 'Board einrichten: ~/.local/bin/autodarts'
+echo 'Im Abschnitt Service den automatischen Start aktivieren, dann neu starten.'
