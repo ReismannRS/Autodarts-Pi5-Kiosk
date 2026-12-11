@@ -27,7 +27,9 @@ Bei einem bestehenden System mit Autodarts 0.x zuerst die Migration in der Headl
 
 Schließe Monitor und USB-Touch vor der Desktop-Anmeldung an. Unter labwc ordnet der Starter einen **ELAN Touchscreen** dem einzigen verbundenen HDMI-Ausgang zu, auch am zweiten Micro-HDMI-Port. Bei mehreren HDMI-Monitoren bleibt die manuelle Zuordnung erhalten. Die erste Änderung einer vorhandenen Benutzerkonfiguration erzeugt daneben die Sicherung `rc.xml.before-autodarts`. Nach einem Portwechsel erneut am Desktop anmelden.
 
-Die native Auflösung kommt vom Monitor. Beim getesteten 16-Zoll-Monitor sind das **1920 × 1200 bei 60 Hz**. Für Hochformat in den Desktop-Bildschirmeinstellungen **90°** wählen. Bei 1024 × 768 und „Schein-Ausgabe“ den eingeschalteten Monitor, das HDMI-Kabel und den zweiten HDMI-Port prüfen. Über SSH zeigt dieser Befehl im beschriebenen Setup Auflösung und Drehung:
+Beim Start liest der Starter unter Wayland mit `wlr-randr` die aktuelle Auflösung, Drehung und Skalierung aus. Bei einem aktiven Bildschirm startet Chromium an Position 0,0 mit der passenden Fenstergröße. Bei 1920 × 1080, 270° und Skalierung 1 ergibt das **1080 × 1920**. Bei mehreren aktiven Bildschirmen oder fehlenden Angaben bestimmt Chromium die Größe selbst. Nach einer Änderung der Drehung Chromium neu starten.
+
+Die native Auflösung kommt vom Monitor. Beim getesteten 16-Zoll-Monitor sind das **1920 × 1200 bei 60 Hz**. Für Hochformat in den Desktop-Bildschirmeinstellungen je nach Montage **90° oder 270°** wählen. Bei 1024 × 768 und „Schein-Ausgabe“ den eingeschalteten Monitor, das HDMI-Kabel und den zweiten HDMI-Port prüfen. Über SSH zeigt dieser Befehl im beschriebenen Setup Auflösung und Drehung:
 
 ```bash
 XDG_RUNTIME_DIR="/run/user/$(id -u)" WAYLAND_DISPLAY=wayland-0 wlr-randr
