@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Start Autodarts in the desktop session and map ELAN touch to its display."""
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -47,6 +48,34 @@ def map_touch(config, output, defaults):
     return True
 
 
+def window_options(report):
+    """Use the logical desktop size only when one output is active."""
+    blocks = re.split(r"(?m)^(?=\S)", report)
+    active = [block for block in blocks if re.search(r"(?m)^\s*Enabled:\s+yes\b", block)]
+    if len(active) != 1:
+        return []
+
+    block = active[0]
+    mode = re.search(r"(?m)^\s*(\d+)x(\d+)\s+px,.*\bcurrent\b", block)
+    transform = re.search(r"(?m)^\s*Transform:\s+(\S+)", block)
+    scale = re.search(r"(?m)^\s*Scale:\s+(\d+(?:\.\d+)?)\s*$", block)
+    if not (mode and transform and scale):
+        return []
+
+    width, height = map(int, mode.groups())
+    rotation = transform.group(1).removeprefix("flipped-")
+    if rotation in ("90", "270"):
+        width, height = height, width
+    elif rotation not in ("normal", "0", "180", "flipped"):
+        return []
+
+    factor = float(scale.group(1))
+    if factor <= 0 or min(width, height) < factor:
+        return []
+    size = f"{round(width / factor)},{round(height / factor)}"
+    return [f"--window-size={size}", "--window-position=0,0"]
+
+
 def main():
     home = Path.home()
     config_dir = Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config")
@@ -66,6 +95,14 @@ def main():
             f"--user-data-dir={config_dir / 'autodarts-kiosk'}"]
     if wayland:
         args.append("--ozone-platform=wayland")
+        try:
+            display = subprocess.run(
+                ["wlr-randr"], check=True, stdout=subprocess.PIPE, text=True,
+                errors="replace", timeout=3, env={**os.environ, "LC_ALL": "C"},
+            )
+            args.extend(window_options(display.stdout))
+        except (OSError, subprocess.SubprocessError) as error:
+            print(f"Bildschirmabfrage: {error}", file=sys.stderr, flush=True)
     os.execv(args[0], args + ["https://play.autodarts.com/login?redirect=%2F"])
 
 
