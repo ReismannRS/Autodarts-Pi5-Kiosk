@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="10;url=https://play.autodarts.com/login?redirect=%2F">
+<title>Winmau Autodarts</title>
+<style>
+body{margin:0;background:#01091b url("winmau.png") center/contain no-repeat;height:100vh;overflow:hidden}
+.track{position:absolute;top:calc(50% + min(15vw,30vh));left:50%;transform:translateX(-50%);width:min(48vw,96vh);height:clamp(3px,.3vh,7px);background:#8adfff30;border-radius:20px}
+.track::after{content:"";display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#0098e5,#00c5d2,#21e299);box-shadow:0 0 14px #0bdad64d;transform-origin:left;animation:load 10s linear forwards}
+@keyframes load{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+</style>
+<body><div class="track" role="progressbar" aria-label="Autodarts wird gestartet"></div></body>
+</html>

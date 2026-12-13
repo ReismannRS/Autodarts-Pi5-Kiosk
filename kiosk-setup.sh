@@ -11,42 +11,38 @@ if [[ $(findmnt -n -o FSTYPE /) == overlay ]]; then
 fi
 script_dir=$(cd -- "$(dirname -- "$0")" && pwd)
 
-echo "🔧 Installing required packages..."
+case ${1:-} in
+    ""|--update) ;;
+    *) echo "Aufruf: bash kiosk-setup.sh [--update]"; exit 2 ;;
+esac
+if [[ $(uname -r) != *-2712 ]] || ! grep -qw splash /boot/firmware/cmdline.txt; then
+    echo 'Pi-5-Kernel 2712 und aktiver Boot-Splash erforderlich. Prüfe raspi-config.' >&2
+    exit 1
+fi
+read -rp 'Tools for Autodarts für alle Chromium-Profile installieren? [j/N] ' ext
+read -rp 'Squeekboard über Vollbildfenstern anzeigen? [j/N] ' osk
+read -rp 'Diesem Benutzer beide Moduswechsel mit Neustart ohne Passwort erlauben? [j/N] ' pw
+read -rp 'Drehung [0/90/180/270, Enter = aktuelle übernehmen]: ' rotation
+case $rotation in ""|0|90|180|270) ;; *) echo "Ungültige Drehung"; exit 2 ;; esac
+
 sudo apt update
-sudo apt install -y chromium overlayroot curl python3 wlr-randr
-
-echo "Installing stable Autodarts headless..."
-installer=$(mktemp)
-trap 'rm -f -- "$installer"' EXIT
-curl -fsSL https://autodarts.sh -o "$installer"
-bash "$installer" --headless
-
-echo "📁 Creating directories..."
-mkdir -p ~/kiosk-tools
-mkdir -p ~/Desktop
-
-echo "💾 Writing scripts..."
-cat > ~/kiosk-tools/set-rw.sh << 'EOF'
-#!/bin/bash
-REAL_CMDLINE="/boot/firmware/cmdline.txt"
-sudo mount -o remount,rw /boot/firmware
-line=$(grep -v '^$' "$REAL_CMDLINE" | tr -d '\n' | sed 's/overlayroot=[^ ]*//g' | sed 's/  */ /g' | sed 's/ *$//')
-line="${line} overlayroot=disabled"
-echo "$line" | sudo tee "$REAL_CMDLINE" > /dev/null
-sudo reboot
+sudo apt install -y chromium overlayroot curl python3 python3-pil wlr-randr wlopm pcmanfm plymouth plymouth-themes
+if [[ ${1:-} != --update ]]; then
+    installer=$(mktemp)
+    trap 'rm -f -- "$installer"' EXIT
+    curl -fsSL https://autodarts.sh -o "$installer"
+    bash "$installer" --headless
+fi
+tools=$HOME/kiosk-tools
+mkdir -p "$tools" "$HOME/Desktop"
+sudo install -m755 "$script_dir/autodarts-mode" /usr/local/sbin/autodarts-mode
+for mode in rw ro; do
+    cat > "$tools/set-$mode.sh" <<EOF
+#!/bin/sh
+exec /usr/bin/sudo /usr/local/sbin/autodarts-mode $mode
 EOF
-
-cat > ~/kiosk-tools/set-ro.sh << 'EOF'
-#!/bin/bash
-REAL_CMDLINE="/boot/firmware/cmdline.txt"
-sudo mount -o remount,rw /boot/firmware
-line=$(grep -v '^$' "$REAL_CMDLINE" | tr -d '\n' | sed 's/overlayroot=[^ ]*//g' | sed 's/  */ /g' | sed 's/ *$//')
-line="${line} overlayroot=tmpfs"
-echo "$line" | sudo tee "$REAL_CMDLINE" > /dev/null
-sudo reboot
-EOF
-
-chmod +x ~/kiosk-tools/set-*.sh
+    chmod +x "$tools/set-$mode.sh"
+done
 
 echo "🖥️ Writing desktop shortcuts..."
 cat > ~/Desktop/Wechsle-in-Schreibmodus.desktop <<EOF
@@ -80,5 +76,12 @@ Exec="$HOME/kiosk-tools/start-autodarts.py"
 X-GNOME-Autostart-enabled=true
 EOF
 
+for file in display.py display-setup.sh boot.sh winmau.jpg; do
+    install -m644 "$script_dir/$file" "$tools/$file"
+done
+install -m644 "$script_dir/warten.html" "$tools/autodarts-warten.html"
+yesno() { case "$1" in j|J|y|Y) echo y ;; *) echo n ;; esac; }
+extension=$(yesno "$ext") keyboard=$(yesno "$osk") passwordless=$(yesno "$pw") bash "$script_dir/extras.sh"
+bash "$tools/display-setup.sh" "${rotation:-auto}"
 echo 'Board einrichten: ~/.local/bin/autodarts'
 echo 'Im Abschnitt Service den automatischen Start aktivieren, dann neu starten.'
