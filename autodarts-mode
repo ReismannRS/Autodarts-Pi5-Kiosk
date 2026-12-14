@@ -1,0 +1,35 @@
+#!/bin/bash -p
+set -euo pipefail
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+cd /
+[[ $# == 1 ]] || exit 2
+case "$1" in
+    ro) mode=tmpfs ;;
+    rw) mode=disabled ;;
+    *) exit 2 ;;
+esac
+exec 9>/run/autodarts-mode.lock
+flock -n 9
+boot=/boot/firmware
+file=$boot/cmdline.txt
+mountpoint -q "$boot"
+[[ -f $file && ! -L $file ]]
+mapfile -t lines < "$file"
+[[ ${#lines[@]} == 1 && -n ${lines[0]} ]]
+line=${lines[0]}
+if [[ $line == *overlayroot=* ]]; then
+    [[ $(grep -o 'overlayroot=' "$file" | wc -l) == 1 ]]
+    grep -Eq '(^|[[:space:]])overlayroot=(tmpfs|disabled)([[:space:]]|$)' "$file"
+    line=$(sed -E "s/overlayroot=(tmpfs|disabled)/overlayroot=$mode/" "$file")
+else
+    line="$line overlayroot=$mode"
+fi
+mount -o remount,rw "$boot"
+temp=$(mktemp "$boot/.autodarts.XXXXXX")
+trap 'rm -f -- "$temp"' EXIT
+printf '%s\n' "$line" > "$temp"
+sync "$temp"
+mv -fT "$temp" "$file"
+trap - EXIT
+sync -f "$boot"
+systemctl reboot

@@ -91,6 +91,13 @@ def main():
                     subprocess.run(["labwc", "--reconfigure"], check=True, timeout=5)
         except (OSError, ET.ParseError, subprocess.SubprocessError) as error:
             print(f"Touch-Zuordnung: {error}", file=sys.stderr, flush=True)
+    local = Path(__file__).resolve().parent
+    if wayland and (local / "rotation").is_file():
+        try:
+            from display import restore
+            restore((local / "rotation").read_text().strip())
+        except (ImportError, OSError, KeyError, ValueError, subprocess.SubprocessError) as error:
+            print(f"Drehung: {error}", file=sys.stderr, flush=True)
     args = ["/usr/bin/chromium", "--start-fullscreen", "--no-first-run", "--password-store=basic",
             f"--user-data-dir={config_dir / 'autodarts-kiosk'}"]
     if wayland:
@@ -103,7 +110,9 @@ def main():
             args.extend(window_options(display.stdout))
         except (OSError, subprocess.SubprocessError) as error:
             print(f"Bildschirmabfrage: {error}", file=sys.stderr, flush=True)
-    os.execv(args[0], args + ["https://play.autodarts.com/login?redirect=%2F"])
+    page = local / "autodarts-warten.html"
+    url = page.as_uri() if page.is_file() else "https://play.autodarts.com/login?redirect=%2F"
+    os.execv(args[0], args + [url])
 
 
 if __name__ == "__main__":
