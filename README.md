@@ -14,6 +14,29 @@ cd Autodarts-Pi5-Kiosk
 bash kiosk-setup.sh
 ```
 
+### Bildschirmorientierung bei der Installation wählen
+
+Nach den drei Ja/Nein-Fragen fragt der Installer bei Neuinstallation und Update nach der Drehung.
+
+```text
+Drehung [0/90/180/270, Enter = aktuelle übernehmen]:
+```
+
+**Ist der Desktop bereits richtig herum zu sehen?** Drücke einfach **Enter**. Der Installer übernimmt die aktuelle Drehung des angeschlossenen Monitors.
+
+Andernfalls gib die Zahl ohne Gradzeichen ein und bestätige mit **Enter**. Die Zahl bezeichnet die gewünschte Gesamtdrehung. Schau von vorne auf den Monitor und orientiere dich an der Kante, die im normalen Querformat oben wäre.
+
+| Wo liegt die ursprüngliche Oberkante? | Eingabe | Ergebnis |
+| --- | --- | --- |
+| Oben | `0` | Querformat |
+| Rechts | `90` | Hochformat |
+| Unten | `180` | Umgedrehtes Querformat |
+| Links | `270` | Hochformat in der Gegenrichtung |
+
+Prüfe nach dem Neustart, ob das Logo aufrecht steht und die Touch-Ecken stimmen. Steht das Hochformat auf dem Kopf, wechsle von `90` auf `270` oder umgekehrt. Das geht [ohne Neuinstallation](#drehung-später-ändern).
+
+### Board einrichten
+
 Der Installer installiert Chromium und ruft den [offiziellen Autodarts-Installer](https://autodarts.com/downloads) mit `--headless` für den angemeldeten Benutzer auf. Damit wird bei jeder Neuinstallation die aktuell angebotene stabile Version bezogen.
 
 1. Starte die Board-Einrichtung mit `~/.local/bin/autodarts`. Melde dich an, ordne dein Board zu und richte die Kameras ein.
