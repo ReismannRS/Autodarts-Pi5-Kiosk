@@ -1,6 +1,6 @@
 """One rotation for the physical boot buffer and the Wayland desktop."""
 import argparse
-import json
+import re
 import os
 import subprocess
 import time
@@ -17,8 +17,25 @@ def single_output(outputs):
     return active[0]
 
 
+def parse_outputs(report):
+    """Support the plain output shared by Bookworm and Trixie."""
+    result = []
+    for block in re.split(r"(?m)^(?=\S)", report):
+        if not block or not re.search(r"(?m)^\s*Enabled:\s+yes\b", block):
+            continue
+        mode = re.search(r"(?m)^\s*(\d+)x(\d+)\s+px,.*\bcurrent\b", block)
+        transform = re.search(r"(?m)^\s*Transform:\s+(\S+)", block)
+        result.append(dict(name=block.split()[0], enabled=True,
+                           transform=transform[1] if transform else None,
+                           modes=[dict(width=int(mode[1]), height=int(mode[2]),
+                                       current=True)] if mode else []))
+    return result
+
+
 def outputs():
-    return json.loads(subprocess.check_output(["wlr-randr", "--json"], timeout=4))
+    report = subprocess.check_output(["wlr-randr"], timeout=4, text=True,
+                                     env={**os.environ, "LC_ALL": "C"})
+    return parse_outputs(report)
 
 
 def restore(angle):

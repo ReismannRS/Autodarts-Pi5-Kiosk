@@ -11,9 +11,9 @@ if [[ $extension == y ]]; then
     fi
 fi
 if [[ $keyboard == y ]]; then
-    sudo apt install -y squeekboard gcc pkg-config libgtk-3-dev
+    sudo apt install -y squeekboard gcc libc6-dev
     if [[ -x /usr/bin/sbtest ]]; then
-        cc -shared -fPIC -O2 overlay.c -o "$tools/osk/overlay.so" $(pkg-config --cflags --libs gtk+-3.0)
+        cc -shared -fPIC -O2 overlay.c -o "$tools/osk/overlay.so"
         desktop=$HOME/.config/autostart/squeekboard.desktop
         if [[ -f $desktop && ! -f $desktop.before-autodarts ]]; then
             cp -p "$desktop" "$desktop.before-autodarts"
