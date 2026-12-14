@@ -28,6 +28,10 @@ class DisplayTest(unittest.TestCase):
                         self.assertLess(box[3], expected[1] / 2 + min(.15*expected[0], .30*expected[1]))
                         report = (f"HDMI-A-1\n  Enabled: yes\n  {w}x{h} px, 60 Hz (current)\n"
                                   f"  Transform: {transform}\n  Scale: 1.0\n")
+                        screen = display.single_output(display.parse_outputs(report))
+                        self.assertEqual(screen["transform"], transform)
+                        self.assertEqual(screen["modes"][0]["height"], h)
+                        self.assertEqual(screen["modes"][0]["width"], w)
                         self.assertIn("--window-size=%d,%d" % expected, starter.window_options(report))
 
     @patch("display.subprocess.run")

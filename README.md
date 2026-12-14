@@ -4,7 +4,7 @@ Autodarts läuft auf dem Raspberry Pi 5 als Headless-Boardsoftware. Das Winmau-M
 
 ## Neuinstallation
 
-Voraussetzungen sind Raspberry Pi OS 64 Bit mit Desktop (Trixie, Pi-5-Kernel 2712, Wayland/labwc, PCManFM und wlr-randr mit --json), eine Internetverbindung und ein Benutzer mit sudo-Rechten. Der Desktop muss für einen automatischen Start nach dem Einschalten auf **Desktop-Autologin** eingestellt sein. Die Installation und die erste Einrichtung erfolgen im Schreibmodus.
+Voraussetzungen sind Raspberry Pi OS 64 Bit mit Desktop (Bookworm oder Trixie, Pi-5-Kernel 2712, Wayland/labwc, PCManFM und wlr-randr), eine Internetverbindung und ein Benutzer mit sudo-Rechten. Der Desktop muss für einen automatischen Start nach dem Einschalten auf **Desktop-Autologin** eingestellt sein. Die Installation und die erste Einrichtung erfolgen im Schreibmodus.
 
 Aktiviere den grafischen Boot-Splash in `sudo raspi-config`. Melde dich auf dem Desktop mit genau einem aktiven HDMI-Monitor an. Führe die folgenden Befehle als **Desktop-Benutzer** lokal oder über SSH aus.
 
